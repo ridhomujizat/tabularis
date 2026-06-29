@@ -36,7 +36,7 @@ export const ConnectionGroupItem = ({ connections, mode }: Props) => {
         <button
           onClick={() => { showSplitView(); navigate('/editor'); }}
           onContextMenu={handleContextMenu}
-          className="flex items-center justify-center w-12 h-12 rounded-lg transition-all relative bg-purple-500/20 text-purple-400 ring-1 ring-purple-500/40"
+          className="flex items-center justify-center w-12 h-12 rounded-lg transition-all relative bg-surface-secondary text-accent ring-1 ring-default"
           title={connections.map(c => c.name).join(' / ')}
         >
           <div className="relative flex items-center justify-center">
@@ -45,7 +45,7 @@ export const ConnectionGroupItem = ({ connections, mode }: Props) => {
           </div>
 
           {/* Split mode badge */}
-          <div className="absolute -bottom-0.5 -right-0.5 text-[8px] font-bold bg-purple-600 text-white rounded px-0.5 leading-tight">
+          <div className="absolute -bottom-0.5 -right-0.5 text-[8px] font-bold bg-accent-primary text-white rounded px-0.5 leading-tight">
             {mode === 'vertical' ? '⇔' : '⇕'}
           </div>
         </button>

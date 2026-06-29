@@ -338,6 +338,7 @@ export const Editor = () => {
   const activeTabQuery = activeTab?.query;
   const isTableTab = activeTab?.type === "table";
   const isNotebookTab = activeTab?.type === "notebook";
+  const activeTabSchema = activeTab?.schema ?? activeSchema;
   const isMultiDb =
     isMultiDatabaseCapable(activeCapabilities) && selectedDatabases.length > 1;
   const isEditorOpen =
@@ -1661,7 +1662,7 @@ export const Editor = () => {
       const columns = await invoke<TableColumn[]>("get_columns", {
         connectionId: activeConnectionId,
         tableName: activeTab.activeTable,
-        ...(activeSchema ? { schema: activeSchema } : {}),
+        ...(activeTabSchema ? { schema: activeTabSchema } : {}),
       });
 
       if (!columns || columns.length === 0) {
@@ -1766,7 +1767,7 @@ export const Editor = () => {
     updateTab,
     t,
     settings.resultPageSize,
-    activeSchema,
+    activeTabSchema,
     showAlert,
   ]);
 
@@ -1829,7 +1830,7 @@ export const Editor = () => {
         const columns = await invoke<TableColumn[]>("get_columns", {
           connectionId: activeConnectionId,
           tableName: activeTable,
-          ...(activeSchema ? { schema: activeSchema } : {}),
+          ...(activeTabSchema ? { schema: activeTabSchema } : {}),
         });
 
         const selectedDisplayIndices = new Set<number>();
@@ -1908,7 +1909,7 @@ export const Editor = () => {
               table: activeTable,
               pkCol: pkColumn,
               pkVal,
-              ...(activeSchema ? { schema: activeSchema } : {}),
+              ...(activeTabSchema ? { schema: activeTabSchema } : {}),
               ...databaseParam,
             }),
           ),
@@ -1926,7 +1927,7 @@ export const Editor = () => {
               pkVal: u.pkVal,
               colName: u.colName,
               newVal: u.newVal,
-              ...(activeSchema ? { schema: activeSchema } : {}),
+              ...(activeTabSchema ? { schema: activeTabSchema } : {}),
               ...databaseParam,
             }),
           ),
@@ -1941,7 +1942,7 @@ export const Editor = () => {
               connectionId: activeConnectionId,
               table: activeTable,
               data: insertion.data,
-              ...(activeSchema ? { schema: activeSchema } : {}),
+              ...(activeTabSchema ? { schema: activeTabSchema } : {}),
               ...databaseParam,
             }),
           ),
@@ -2009,7 +2010,7 @@ export const Editor = () => {
     runQuery,
     t,
     applyToAll,
-    activeSchema,
+    activeTabSchema,
     activeCapabilities,
     showAlert,
   ]);
@@ -3459,6 +3460,7 @@ export const Editor = () => {
                       columns={activeTab.result?.columns || []}
                       data={activeTab.result?.rows || []}
                       tableName={activeTab.activeTable}
+                      schema={activeTabSchema}
                       pkColumn={activeTab.pkColumn}
                       autoIncrementColumns={activeTab.autoIncrementColumns}
                       defaultValueColumns={activeTab.defaultValueColumns}
@@ -3500,7 +3502,7 @@ export const Editor = () => {
                       activeFkQuery={activeFkQuery}
                       connectionId={activeConnectionId}
                       driver={activeDriver}
-                      schema={activeSchema}
+                      schema={activeTabSchema}
                       onClose={() => setActiveFkQuery(null)}
                       onNavigateToTab={handleForeignKeyNavigate}
                     />

@@ -215,12 +215,12 @@ export const Sidebar = () => {
   return (
     <div className="flex h-full">
       {/* Primary Navigation Bar (Narrow) */}
-      <aside className="w-16 bg-elevated border-r border-default flex flex-col items-center py-4 z-20">
+      <aside className="w-16 bg-base border-r border-default flex flex-col items-center py-3 z-20">
         <div className="mb-8" title="tabularis">
           <img
             src="/logo.png"
             alt="tabularis"
-            className="w-12 h-12 p-2 rounded-2xl mx-auto mb-4 shadow-lg shadow-blue-500/30"
+            className="w-10 h-10 p-2 rounded-lg mx-auto mb-4 border border-default shadow-none"
             style={{
               backgroundColor: isDarkTheme
                 ? currentTheme?.colors?.surface?.secondary || "#334155"
@@ -283,7 +283,7 @@ export const Sidebar = () => {
           <div className="relative mb-2">
             <button
               onClick={() => openUrl(DISCORD_URL)}
-              className="flex items-center justify-center w-12 h-12 rounded-lg transition-colors relative group text-secondary hover:bg-surface-secondary hover:text-indigo-400"
+              className="flex items-center justify-center w-12 h-12 rounded-lg transition-colors relative group text-secondary hover:bg-surface-secondary hover:text-primary"
             >
               <div className="relative">
                 <DiscordIcon size={24} />
@@ -356,7 +356,7 @@ export const Sidebar = () => {
               }}
               className={`rounded-lg p-2 transition-colors group relative ${
                 sidebarTab === tab.id
-                  ? "text-blue-400 bg-blue-500/10"
+                  ? "text-accent bg-surface-secondary ring-1 ring-default"
                   : "text-muted hover:text-secondary hover:bg-surface-secondary"
               }`}
               title={tab.label}

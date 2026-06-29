@@ -114,6 +114,7 @@ interface DataGridProps {
   sortClause?: string;
   onSort?: (colName: string) => void;
   readonly?: boolean;
+  schema?: string | null;
 }
 
 export const DataGrid = React.memo(
@@ -150,11 +151,13 @@ export const DataGrid = React.memo(
     sortClause,
     onSort,
     readonly: readonlyProp,
+    schema,
   }: DataGridProps) => {
     const { t } = useTranslation();
     const { activeSchema, connections } = useDatabase();
     const { showAlert } = useAlert();
     const { settings } = useSettings();
+    const effectiveSchema = schema ?? activeSchema;
     const colorByType = settings.resultColorByType ?? false;
 
     const detectJsonInTextColumns = useMemo(() => {
@@ -691,7 +694,7 @@ export const DataGrid = React.memo(
             pkVal,
             colName,
             newVal: value,
-            ...(activeSchema ? { schema: activeSchema } : {}),
+            ...(effectiveSchema ? { schema: effectiveSchema } : {}),
           });
           if (onRefresh) onRefresh();
         } catch (e) {
@@ -714,7 +717,7 @@ export const DataGrid = React.memo(
       pkIndexMap,
       pkColumn,
       connectionId,
-      activeSchema,
+      effectiveSchema,
       onRefresh,
       showAlert,
       t,
@@ -1601,7 +1604,7 @@ export const DataGrid = React.memo(
                     context={{
                       connectionId,
                       tableName,
-                      schema: activeSchema,
+                      schema: effectiveSchema,
                       columnName: contextMenu.colName,
                       rowIndex: contextMenu.rowIndex,
                       rowData: mergedRows[contextMenu.rowIndex]
@@ -1679,7 +1682,7 @@ export const DataGrid = React.memo(
                   connectionId={connectionId}
                   tableName={tableName}
                   pkColumn={pkColumn}
-                  schema={activeSchema}
+                  schema={effectiveSchema}
                   onChange={(colName, value) => {
                     // Get the merged row to determine if it's an insertion or existing row
                     const mergedRow = mergedRows[sidebarRowData.rowIndex];

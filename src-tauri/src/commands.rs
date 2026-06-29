@@ -361,13 +361,50 @@ pub fn resolve_connection_params(params: &ConnectionParams) -> Result<Connection
 }
 
 /// Resolve connection params and set connection_id for stable pooling
+/// Session-only database overrides per connection id. In-memory and cleared on
+/// restart, so switching a Postgres connection's active database (header
+/// switcher) never mutates the saved connection.
+fn session_databases() -> &'static std::sync::Mutex<std::collections::HashMap<String, String>> {
+    static MAP: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, String>>> =
+        std::sync::OnceLock::new();
+    MAP.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
 pub fn resolve_connection_params_with_id(
     params: &ConnectionParams,
     connection_id: &str,
 ) -> Result<ConnectionParams, String> {
     let mut resolved = resolve_connection_params(params)?;
     resolved.connection_id = Some(connection_id.to_string());
+    // Apply session-only DB switch. Pool keys already include the database, so
+    // each switched database gets its own pool/connection automatically.
+    if let Ok(map) = session_databases().lock() {
+        if let Some(db) = map.get(connection_id) {
+            resolved.database = crate::models::DatabaseSelection::Single(db.clone());
+        }
+    }
     Ok(resolved)
+}
+
+/// Set (or clear, when `database` is None) the session-only active database for
+/// a connection. Used by the Explorer header database switcher.
+#[tauri::command]
+pub async fn set_session_database(
+    connection_id: String,
+    database: Option<String>,
+) -> Result<(), String> {
+    let mut map = session_databases()
+        .lock()
+        .map_err(|e| format!("session database lock poisoned: {e}"))?;
+    match database {
+        Some(db) => {
+            map.insert(connection_id, db);
+        }
+        None => {
+            map.remove(&connection_id);
+        }
+    }
+    Ok(())
 }
 
 pub fn get_config_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {

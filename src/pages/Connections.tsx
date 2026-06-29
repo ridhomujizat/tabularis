@@ -218,7 +218,7 @@ export const Connections = () => {
       message: t("connections.exportWarning"),
       confirmLabel: t("common.save"),
       variant: "warning",
-      confirmClassName: "px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium transition-colors",
+      confirmClassName: "px-4 py-2 bg-accent-primary hover:brightness-110 text-white rounded-md text-sm font-medium transition-colors",
       onConfirm: async () => {
         try {
           const payload = await invoke("export_connections_payload");
@@ -521,19 +521,15 @@ export const Connections = () => {
   return (
     <div className="h-full flex flex-col overflow-hidden bg-base">
       {/* ── Header ────────────────────────────────────────────────────────── */}
-      <div className="relative flex items-center justify-between px-8 pt-7 pb-6 border-b border-default bg-elevated shrink-0 overflow-hidden">
-        {/* Decorative gradients */}
-        <div className="absolute top-0 right-0 w-72 h-full bg-gradient-to-bl from-blue-600/10 via-blue-600/3 to-transparent pointer-events-none" />
-        <div className="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-indigo-600/6 to-transparent pointer-events-none" />
-
+      <div className="relative flex items-center justify-between px-6 pt-5 pb-4 border-b border-default bg-elevated shrink-0 overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-1.5 mb-2">
-            <Database size={12} className="text-blue-400" />
-            <span className="text-[10px] font-bold text-blue-400/80 uppercase tracking-[0.15em]">
+            <Database size={12} className="text-muted" />
+            <span className="text-[10px] font-medium text-muted uppercase tracking-[0.08em]">
               Database Manager
             </span>
           </div>
-          <h1 className="text-xl font-bold text-primary tracking-tight">
+          <h1 className="text-xl font-semibold text-primary tracking-normal">
             {t("connections.title")}
           </h1>
           <div className="flex items-center gap-3 mt-1.5">
@@ -547,8 +543,8 @@ export const Connections = () => {
             {openCount > 0 && (
               <>
                 <span className="w-1 h-1 rounded-full bg-default" />
-                <span className="flex items-center gap-1.5 text-xs text-green-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                <span className="flex items-center gap-1.5 text-xs text-accent-success">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-success" />
                   {openCount} active
                 </span>
               </>
@@ -561,7 +557,7 @@ export const Connections = () => {
             setEditingConnection(null);
             setIsModalOpen(true);
           }}
-          className="relative flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-150 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:-translate-y-px"
+          className="relative flex items-center gap-2 bg-accent-primary hover:brightness-110 text-white px-4 py-2.5 rounded-md font-medium text-sm transition-all duration-150"
         >
           <Plus size={15} />
           {t("connections.addConnection")}
@@ -570,7 +566,7 @@ export const Connections = () => {
 
       {/* ── Error banner ──────────────────────────────────────────────────── */}
       {error && (
-        <div className="mx-6 mt-4 p-3.5 bg-red-900/20 border border-red-900/40 rounded-xl flex items-start gap-3 text-red-400 shrink-0">
+        <div className="mx-6 mt-4 p-3.5 bg-red-900/20 border border-red-900/40 rounded-lg flex items-start gap-3 text-red-400 shrink-0">
           <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <span className="text-sm whitespace-pre-wrap flex-1 leading-relaxed">
             {error}
@@ -590,14 +586,14 @@ export const Connections = () => {
           /* Empty state */
           <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center">
             <div className="relative mb-6">
-              <div className="w-20 h-20 rounded-2xl bg-elevated border border-default flex items-center justify-center shadow-sm">
+              <div className="w-20 h-20 rounded-lg bg-elevated border border-default flex items-center justify-center shadow-sm">
                 <Database size={32} className="text-muted" />
               </div>
-              <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center shadow-lg">
+              <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-md bg-accent-primary flex items-center justify-center">
                 <Plus size={14} className="text-white" />
               </div>
             </div>
-            <p className="text-base font-bold text-primary mb-1.5">
+            <p className="text-base font-semibold text-primary mb-1.5">
               {t("connections.noConnections")}
             </p>
             <p className="text-sm text-muted mb-6 max-w-xs leading-relaxed">
@@ -609,14 +605,14 @@ export const Connections = () => {
                   setEditingConnection(null);
                   setIsModalOpen(true);
                 }}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-blue-500/20 hover:-translate-y-px"
+                className="flex items-center gap-2 bg-accent-primary hover:brightness-110 text-white px-4 py-2.5 rounded-md font-medium text-sm transition-all"
               >
                 <Plus size={14} />
                 {t("connections.createFirst")}
               </button>
               <button
                 onClick={handleImport}
-                className="flex items-center gap-2 bg-elevated border border-strong hover:border-blue-500/50 text-secondary hover:text-blue-400 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all hover:-translate-y-px"
+                className="flex items-center gap-2 bg-elevated border border-strong hover:border-focus/50 text-secondary hover:text-primary px-4 py-2.5 rounded-md font-medium text-sm transition-all"
               >
                 <Upload size={14} />
                 {t("connections.import")}
@@ -637,7 +633,7 @@ export const Connections = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("connections.searchPlaceholder")}
-                  className="w-full pl-10 pr-9 py-2.5 bg-elevated border border-strong rounded-xl text-sm text-primary placeholder:text-muted focus:border-blue-500/70 focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-9 py-2.5 bg-elevated border border-strong rounded-lg text-sm text-primary placeholder:text-muted focus:border-focus focus:outline-none transition-colors"
                 />
                 {search && (
                   <button
@@ -665,12 +661,12 @@ export const Connections = () => {
                     }}
                     placeholder={t("groups.groupName")}
                     autoFocus
-                    className="w-40 px-3 py-2 bg-elevated border border-strong rounded-xl text-sm text-primary placeholder:text-muted focus:border-amber-500/70 focus:outline-none transition-colors"
+                    className="w-40 px-3 py-2 bg-elevated border border-strong rounded-lg text-sm text-primary placeholder:text-muted focus:border-focus focus:outline-none transition-colors"
                   />
                   <button
                     onClick={() => void handleCreateGroup()}
                     disabled={!newGroupName.trim()}
-                    className="p-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="p-2 rounded-md bg-accent-secondary hover:brightness-110 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <Plus size={14} />
                   </button>
@@ -679,7 +675,7 @@ export const Connections = () => {
                       setIsCreatingGroup(false);
                       setNewGroupName("");
                     }}
-                    className="p-2 rounded-lg text-muted hover:text-primary hover:bg-surface-secondary transition-colors"
+                    className="p-2 rounded-md text-muted hover:text-primary hover:bg-surface-secondary transition-colors"
                   >
                     <X size={14} />
                   </button>
@@ -687,7 +683,7 @@ export const Connections = () => {
               ) : (
                 <button
                   onClick={() => setIsCreatingGroup(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-elevated border border-strong rounded-xl text-sm text-muted hover:text-amber-400 hover:border-amber-500/50 transition-colors shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-elevated border border-strong rounded-lg text-sm text-muted hover:text-primary hover:border-focus/50 transition-colors shrink-0"
                   title={t("groups.newGroup")}
                 >
                   <FolderPlus size={14} />
@@ -698,17 +694,17 @@ export const Connections = () => {
               )}
 
               {/* Export/Import buttons */}
-              <div className="flex items-center gap-1.5 px-1 py-1 bg-elevated border border-strong rounded-xl shrink-0">
+              <div className="flex items-center gap-1.5 px-1 py-1 bg-elevated border border-strong rounded-lg shrink-0">
                 <button
                   onClick={handleImport}
-                  className="p-1.5 rounded-lg text-muted hover:text-blue-400 hover:bg-blue-500/10 transition-all duration-150"
+                  className="p-1.5 rounded-md text-muted hover:text-primary hover:bg-surface-secondary transition-all duration-150"
                   title={t("connections.import")}
                 >
                   <Upload size={14} />
                 </button>
                 <button
                   onClick={handleExport}
-                  className="p-1.5 rounded-lg text-muted hover:text-blue-400 hover:bg-blue-500/10 transition-all duration-150"
+                  className="p-1.5 rounded-md text-muted hover:text-primary hover:bg-surface-secondary transition-all duration-150"
                   title={t("connections.export")}
                 >
                   <Download size={14} />
@@ -716,13 +712,13 @@ export const Connections = () => {
               </div>
 
               {/* View toggle */}
-              <div className="flex items-center gap-0.5 bg-elevated border border-strong rounded-xl p-1 shrink-0">
+              <div className="flex items-center gap-0.5 bg-elevated border border-strong rounded-lg p-1 shrink-0">
                 <button
                   onClick={() => setViewMode("grid")}
                   className={clsx(
-                    "p-1.5 rounded-lg transition-all duration-150",
+                    "p-1.5 rounded-md transition-all duration-150",
                     viewMode === "grid"
-                      ? "bg-blue-500/15 text-blue-400 shadow-sm"
+                      ? "bg-surface-secondary text-primary shadow-sm"
                       : "text-muted hover:text-secondary hover:bg-surface-secondary",
                   )}
                   title={t("connections.gridView")}
@@ -732,9 +728,9 @@ export const Connections = () => {
                 <button
                   onClick={() => setViewMode("list")}
                   className={clsx(
-                    "p-1.5 rounded-lg transition-all duration-150",
+                    "p-1.5 rounded-md transition-all duration-150",
                     viewMode === "list"
-                      ? "bg-blue-500/15 text-blue-400 shadow-sm"
+                      ? "bg-surface-secondary text-primary shadow-sm"
                       : "text-muted hover:text-secondary hover:bg-surface-secondary",
                   )}
                   title={t("connections.listView")}

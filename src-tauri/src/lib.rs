@@ -315,6 +315,7 @@ pub fn run() {
             commands::import_connections_payload,
             commands::get_schemas,
             commands::get_available_databases,
+            commands::set_session_database,
             commands::get_tables,
             commands::get_columns,
             commands::get_foreign_keys,

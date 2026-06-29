@@ -82,7 +82,7 @@ import { groupRoutinesByType } from "../../utils/routines";
 import { formatObjectCount } from "../../utils/schema";
 import { groupByDate, formatHistoryTime } from "../../utils/dateGroups";
 import { SqlHighlight } from "../ui/SqlHighlight";
-import { isMultiDatabaseCapable } from "../../utils/database";
+import { isMultiDatabaseCapable, isDatabaseSwitchable } from "../../utils/database";
 import { supportsManageTables } from "../../utils/driverCapabilities";
 import { newConsoleForDatabase, newConsoleForTable } from "../../utils/newConsole";
 import {
@@ -167,6 +167,8 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
   const navigate = useNavigate();
   const [schemaVersion, setSchemaVersion] = useState(0);
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
+  const schemaFilterButtonRef = useRef<HTMLButtonElement>(null);
+  const schemaFilterRef = useRef<HTMLDivElement>(null);
   const [schemaErrorExpanded, setSchemaErrorExpanded] = useState(false);
   const [schemaErrorCopied, setSchemaErrorCopied] = useState(false);
 
@@ -226,9 +228,12 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
   } | null>(null);
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const [isSchemaFilterOpen, setIsSchemaFilterOpen] = useState(false);
+  const [schemaPickerFilter, setSchemaPickerFilter] = useState("");
   const [pendingSchemaSelection, setPendingSchemaSelection] = useState<Set<string>>(new Set());
   const [dbFilter, setDbFilter] = useState("");
   const [isDbManagerOpen, setIsDbManagerOpen] = useState(false);
+  const [isDbSwitcherOpen, setIsDbSwitcherOpen] = useState(false);
+  const [databasePickerFilter, setDatabasePickerFilter] = useState("");
   const [pendingDbSelection, setPendingDbSelection] = useState<Set<string>>(new Set());
   const [allAvailableDatabases, setAllAvailableDatabases] = useState<string[]>([]);
   const [isLoadingAllDbs, setIsLoadingAllDbs] = useState(false);
@@ -237,6 +242,25 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
     viewName?: string;
     isNewView?: boolean;
   }>({ isOpen: false });
+
+  useEffect(() => {
+    if (!isSchemaFilterOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        schemaFilterRef.current?.contains(target) ||
+        schemaFilterButtonRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setIsSchemaFilterOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isSchemaFilterOpen]);
 
   const [triggerEditorModal, setTriggerEditorModal] = useState<{
     isOpen: boolean;
@@ -455,7 +479,415 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
     }
   };
 
-  const isMultiDb = isMultiDatabaseCapable(activeCapabilities) && selectedDatabases.length > 1;
+  const filteredSchemaPickerOptions = schemas.filter((schemaName) =>
+    schemaName.toLowerCase().includes(schemaPickerFilter.toLowerCase()),
+  );
+
+  const openSchemaManager = () => {
+    setPendingSchemaSelection(new Set(selectedSchemas));
+    setSchemaPickerFilter("");
+    setIsSchemaFilterOpen(true);
+  };
+
+  const toggleSchemaManager = () => {
+    if (isSchemaFilterOpen) {
+      setIsSchemaFilterOpen(false);
+      return;
+    }
+    openSchemaManager();
+  };
+
+  const togglePendingSchema = (schemaName: string) => {
+    const next = new Set(pendingSchemaSelection);
+    if (next.has(schemaName)) {
+      next.delete(schemaName);
+    } else {
+      next.add(schemaName);
+    }
+    setPendingSchemaSelection(next);
+  };
+
+  const toggleFilteredSchemas = () => {
+    if (filteredSchemaPickerOptions.length === 0) return;
+
+    const allFilteredSelected = filteredSchemaPickerOptions.every((schemaName) =>
+      pendingSchemaSelection.has(schemaName),
+    );
+    if (allFilteredSelected) {
+      setPendingSchemaSelection((prev) => {
+        const next = new Set(prev);
+        for (const schemaName of filteredSchemaPickerOptions) next.delete(schemaName);
+        return next;
+      });
+    } else {
+      setPendingSchemaSelection((prev) => {
+        const next = new Set(prev);
+        for (const schemaName of filteredSchemaPickerOptions) next.add(schemaName);
+        return next;
+      });
+    }
+  };
+
+  const confirmSchemaSelection = () => {
+    if (pendingSchemaSelection.size > 0) {
+      setSelectedSchemas(Array.from(pendingSchemaSelection));
+    }
+    setIsSchemaFilterOpen(false);
+  };
+
+  const renderSchemaManagerPopover = () => {
+    if (!isSchemaFilterOpen) return null;
+
+    const allFilteredSelected =
+      filteredSchemaPickerOptions.length > 0 &&
+      filteredSchemaPickerOptions.every((schemaName) => pendingSchemaSelection.has(schemaName));
+
+    return (
+      <div
+        ref={schemaFilterRef}
+        className="absolute right-0 top-8 bg-elevated border border-default rounded-lg shadow-xl z-40 py-2 w-72 max-h-[360px] flex flex-col"
+      >
+        <div className="flex items-center justify-between px-3 pb-2 border-b border-default">
+          <span className="text-xs font-semibold text-secondary">
+            {t("sidebar.editSchemas")}
+          </span>
+          <button
+            onClick={toggleFilteredSchemas}
+            disabled={filteredSchemaPickerOptions.length === 0}
+            className="text-xs text-accent hover:text-primary disabled:text-muted disabled:cursor-not-allowed"
+          >
+            {allFilteredSelected
+              ? t("sidebar.deselectAll")
+              : t("sidebar.selectAll")}
+          </button>
+        </div>
+        <div className="px-3 py-2 border-b border-default">
+          <div className="relative flex items-center">
+            <Search size={12} className="absolute left-2 text-muted pointer-events-none" />
+            <input
+              type="text"
+              value={schemaPickerFilter}
+              onChange={(e) => setSchemaPickerFilter(e.target.value)}
+              placeholder="Filter schemas..."
+              className="w-full bg-base text-xs text-primary placeholder:text-muted rounded-md pl-7 pr-7 py-1.5 border border-default focus:outline-none focus:border-focus"
+            />
+            {schemaPickerFilter && (
+              <button
+                onClick={() => setSchemaPickerFilter("")}
+                className="absolute right-2 text-muted hover:text-primary"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="overflow-y-auto py-1 flex-1">
+          {filteredSchemaPickerOptions.length === 0 ? (
+            <div className="px-3 py-3 text-xs text-muted">
+              {t("sidebar.noSchemas")}
+            </div>
+          ) : filteredSchemaPickerOptions.map((schemaName) => {
+            const isSelected = pendingSchemaSelection.has(schemaName);
+            return (
+              <div
+                key={schemaName}
+                onClick={() => togglePendingSchema(schemaName)}
+                className={`flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors ${
+                  isSelected ? "text-primary hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
+                }`}
+              >
+                <div className={`w-4 h-4 flex items-center justify-center shrink-0 ${isSelected ? "text-accent" : "text-muted"}`}>
+                  {isSelected ? <CheckSquare size={14} /> : <Square size={14} />}
+                </div>
+                <Layers size={13} className="shrink-0 text-muted" />
+                <span className="text-sm truncate select-none">{schemaName}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="px-3 pt-2 border-t border-default">
+          <button
+            onClick={confirmSchemaSelection}
+            disabled={pendingSchemaSelection.size === 0}
+            className={`w-full flex items-center justify-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              pendingSchemaSelection.size > 0
+                ? "bg-accent-primary text-white hover:brightness-110"
+                : "bg-surface-secondary text-muted cursor-not-allowed"
+            }`}
+          >
+            <Check size={12} />
+            {t("sidebar.confirmSelection")}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const canManageDatabases = isMultiDatabaseCapable(activeCapabilities);
+  const activeDatabaseSelection = selectedDatabases.length > 0
+    ? selectedDatabases
+    : activeDatabaseName
+      ? [activeDatabaseName]
+      : [];
+  const hasDatabaseExplorerSelection = canManageDatabases && selectedDatabases.length > 0;
+  const isMultiDb = canManageDatabases && selectedDatabases.length > 1;
+  const databasePickerOptions = allAvailableDatabases.length > 0
+    ? allAvailableDatabases
+    : activeDatabaseSelection;
+  const filteredDatabasePickerOptions = databasePickerOptions.filter((dbName) =>
+    dbName.toLowerCase().includes(databasePickerFilter.toLowerCase()),
+  );
+
+  const openDatabaseManager = async () => {
+    if (!activeConnectionId) return;
+
+    setPendingDbSelection(new Set(activeDatabaseSelection));
+    setDatabasePickerFilter("");
+    setIsDbManagerOpen(true);
+    setIsLoadingAllDbs(true);
+
+    try {
+      const all = await invoke<string[]>("get_available_databases", { connectionId: activeConnectionId });
+      setAllAvailableDatabases(all);
+    } catch (e) {
+      console.error("Failed to load available databases:", e);
+      showAlert(t("newConnection.failLoadDatabases"), { kind: "error" });
+      setAllAvailableDatabases([]);
+    } finally {
+      setIsLoadingAllDbs(false);
+    }
+  };
+
+  const toggleDatabaseManager = () => {
+    if (isDbManagerOpen) {
+      setIsDbManagerOpen(false);
+      return;
+    }
+    void openDatabaseManager();
+  };
+
+  const togglePendingDatabase = (dbName: string) => {
+    const next = new Set(pendingDbSelection);
+    if (next.has(dbName)) {
+      next.delete(dbName);
+    } else {
+      next.add(dbName);
+    }
+    setPendingDbSelection(next);
+  };
+
+  const toggleFilteredDatabases = () => {
+    const filtered = filteredDatabasePickerOptions;
+    if (filtered.length === 0) return;
+
+    const allFilteredSelected = filtered.every((dbName) => pendingDbSelection.has(dbName));
+    if (allFilteredSelected) {
+      setPendingDbSelection((prev) => {
+        const next = new Set(prev);
+        for (const dbName of filtered) next.delete(dbName);
+        return next;
+      });
+    } else {
+      setPendingDbSelection((prev) => {
+        const next = new Set(prev);
+        for (const dbName of filtered) next.add(dbName);
+        return next;
+      });
+    }
+  };
+
+  const confirmDatabaseSelection = () => {
+    if (pendingDbSelection.size > 0) {
+      setSelectedDatabases(Array.from(pendingDbSelection));
+    }
+    setIsDbManagerOpen(false);
+  };
+
+  const renderDatabaseManagerPopover = () => {
+    if (!isDbManagerOpen) return null;
+
+    const allFilteredSelected =
+      filteredDatabasePickerOptions.length > 0 &&
+      filteredDatabasePickerOptions.every((dbName) => pendingDbSelection.has(dbName));
+
+    return (
+      <>
+        <div
+          className="fixed inset-0 z-40"
+          onClick={() => setIsDbManagerOpen(false)}
+        />
+        <div className="absolute right-0 top-8 bg-elevated border border-default rounded-lg shadow-xl z-40 py-2 w-72 max-h-[360px] flex flex-col">
+          <div className="flex items-center justify-between px-3 pb-2 border-b border-default">
+            <span className="text-xs font-semibold text-secondary">
+              {t("sidebar.manageDatabases")}
+            </span>
+            <button
+              onClick={toggleFilteredDatabases}
+              disabled={filteredDatabasePickerOptions.length === 0}
+              className="text-xs text-accent hover:text-primary disabled:text-muted disabled:cursor-not-allowed"
+            >
+              {allFilteredSelected
+                ? t("sidebar.deselectAll")
+                : t("sidebar.selectAll")}
+            </button>
+          </div>
+          <div className="px-3 py-2 border-b border-default">
+            <div className="relative flex items-center">
+              <Search size={12} className="absolute left-2 text-muted pointer-events-none" />
+              <input
+                type="text"
+                value={databasePickerFilter}
+                onChange={(e) => setDatabasePickerFilter(e.target.value)}
+                placeholder={t("sidebar.filterDatabases")}
+                className="w-full bg-base text-xs text-primary placeholder:text-muted rounded-md pl-7 pr-7 py-1.5 border border-default focus:outline-none focus:border-focus"
+              />
+              {databasePickerFilter && (
+                <button
+                  onClick={() => setDatabasePickerFilter("")}
+                  className="absolute right-2 text-muted hover:text-primary"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="overflow-y-auto py-1 flex-1">
+            {isLoadingAllDbs ? (
+              <div className="flex items-center gap-2 px-3 py-3 text-xs text-muted">
+                <Loader2 size={12} className="animate-spin" />
+                {t("newConnection.loadingDatabases")}
+              </div>
+            ) : filteredDatabasePickerOptions.length === 0 ? (
+              <div className="px-3 py-3 text-xs text-muted">
+                {t("newConnection.noDatabasesFound")}
+              </div>
+            ) : filteredDatabasePickerOptions.map((dbName) => {
+              const isSelected = pendingDbSelection.has(dbName);
+              return (
+                <div
+                  key={dbName}
+                  onClick={() => togglePendingDatabase(dbName)}
+                  className={`flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors ${
+                    isSelected ? "text-primary hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
+                  }`}
+                >
+                  <div className={`w-4 h-4 flex items-center justify-center shrink-0 ${isSelected ? "text-accent" : "text-muted"}`}>
+                    {isSelected ? <CheckSquare size={14} /> : <Square size={14} />}
+                  </div>
+                  <Database size={13} className="shrink-0 text-muted" />
+                  <span className="text-sm truncate select-none">{dbName}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="px-3 pt-2 border-t border-default">
+            <button
+              onClick={confirmDatabaseSelection}
+              disabled={pendingDbSelection.size === 0}
+              className={`w-full flex items-center justify-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                pendingDbSelection.size > 0
+                  ? "bg-accent-primary text-white hover:brightness-110"
+                  : "bg-surface-secondary text-muted cursor-not-allowed"
+              }`}
+            >
+              <Check size={12} />
+              {t("sidebar.confirmSelection")}
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  // Postgres-style single-database switcher (session-only).
+  const canSwitchDatabase = isDatabaseSwitchable(activeCapabilities);
+
+  const toggleDatabaseSwitcher = async () => {
+    if (isDbSwitcherOpen) {
+      setIsDbSwitcherOpen(false);
+      return;
+    }
+    if (!activeConnectionId) return;
+    setDatabasePickerFilter("");
+    setIsDbSwitcherOpen(true);
+    setIsLoadingAllDbs(true);
+    try {
+      const all = await invoke<string[]>("get_available_databases", { connectionId: activeConnectionId });
+      setAllAvailableDatabases(all);
+    } catch (e) {
+      console.error("Failed to load available databases:", e);
+      setAllAvailableDatabases([]);
+    } finally {
+      setIsLoadingAllDbs(false);
+    }
+  };
+
+  const switchDatabase = async (db: string) => {
+    setIsDbSwitcherOpen(false);
+    if (!activeConnectionId || db === activeDatabaseName) return;
+    try {
+      await connect(activeConnectionId, db);
+    } catch (e) {
+      showAlert(toErrorMessage(e), { title: t("common.error"), kind: "error" });
+    }
+  };
+
+  const renderDatabaseSwitcherPopover = () => {
+    if (!isDbSwitcherOpen) return null;
+    const options = allAvailableDatabases.filter((db) =>
+      db.toLowerCase().includes(databasePickerFilter.toLowerCase()),
+    );
+    return (
+      <>
+        <div className="fixed inset-0 z-40" onClick={() => setIsDbSwitcherOpen(false)} />
+        <div className="absolute left-0 right-0 top-9 bg-elevated border border-default rounded-lg shadow-xl z-40 py-2 max-h-[360px] flex flex-col">
+          <div className="px-3 pb-2 border-b border-default">
+            <span className="text-xs font-semibold text-secondary">{t("sidebar.switchDatabase")}</span>
+          </div>
+          <div className="px-3 py-2 border-b border-default">
+            <div className="relative flex items-center">
+              <Search size={12} className="absolute left-2 text-muted pointer-events-none" />
+              <input
+                type="text"
+                autoFocus
+                value={databasePickerFilter}
+                onChange={(e) => setDatabasePickerFilter(e.target.value)}
+                placeholder={t("sidebar.filterDatabases")}
+                className="w-full bg-base text-xs text-primary placeholder:text-muted rounded-md pl-7 pr-7 py-1.5 border border-default focus:outline-none focus:border-focus"
+              />
+            </div>
+          </div>
+          <div className="overflow-y-auto py-1">
+            {isLoadingAllDbs ? (
+              <div className="flex items-center justify-center py-4 text-muted gap-2">
+                <Loader2 size={14} className="animate-spin" />
+                <span className="text-xs">{t("common.loading")}</span>
+              </div>
+            ) : options.length === 0 ? (
+              <div className="px-3 py-3 text-xs text-muted text-center">{t("sidebar.noDatabasesFound")}</div>
+            ) : (
+              options.map((db) => {
+                const isActive = db === activeDatabaseName;
+                return (
+                  <button
+                    key={db}
+                    onClick={() => switchDatabase(db)}
+                    className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${
+                      isActive ? "text-accent" : "text-secondary hover:bg-surface-secondary hover:text-primary"
+                    }`}
+                  >
+                    <Database size={13} className="shrink-0" />
+                    <span className="truncate">{db}</span>
+                    {isActive && <Check size={13} className="ml-auto shrink-0" />}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </>
+    );
+  };
 
   useEffect(() => {
     if (!activeTable) return;
@@ -640,6 +1072,23 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
             </button>
           </div>
         </div>
+
+        {/* Database switcher (Postgres-style: one DB per connection, session-only) */}
+        {canSwitchDatabase && activeDatabaseName && (
+          <div className="relative flex items-center px-3 py-1.5 border-b border-default">
+            <button
+              type="button"
+              onClick={toggleDatabaseSwitcher}
+              className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-secondary hover:text-primary transition-colors"
+              title={t("sidebar.switchDatabase")}
+            >
+              <Database size={14} className="text-accent shrink-0" />
+              <span className="text-sm font-medium truncate">{activeDatabaseName}</span>
+              <ChevronDown size={13} className="text-muted shrink-0" />
+            </button>
+            {renderDatabaseSwitcherPopover()}
+          </div>
+        )}
 
         {/* Tab bar */}
         <div className="flex items-center border-b border-default bg-base px-1">
@@ -943,106 +1392,14 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
                         </span>
                         <div className="relative">
                           <button
-                            onClick={() => {
-                              setPendingSchemaSelection(new Set(selectedSchemas));
-                              setIsSchemaFilterOpen(!isSchemaFilterOpen);
-                            }}
-                            className={`p-1 rounded transition-colors mr-1.5 ${
-                              selectedSchemas.length < schemas.length
-                                ? "text-blue-400 hover:text-blue-300 bg-blue-500/10"
-                                : "text-muted hover:text-secondary hover:bg-surface-secondary"
-                            }`}
+                            ref={schemaFilterButtonRef}
+                            onClick={toggleSchemaManager}
+                            className="p-1 rounded transition-colors mr-1.5 text-muted hover:text-secondary hover:bg-surface-secondary"
                             title={t("sidebar.editSchemas")}
                           >
                             <Settings2 size={14} />
                           </button>
-                          {isSchemaFilterOpen && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-40"
-                                onClick={() => setIsSchemaFilterOpen(false)}
-                              />
-                              <div className="absolute right-0 top-8 bg-elevated border border-default rounded-lg shadow-lg z-40 py-2 min-w-[200px] max-h-[300px] flex flex-col">
-                                <div className="flex items-center justify-between px-3 pb-2 border-b border-default">
-                                  <span className="text-xs font-semibold text-secondary">
-                                    {t("sidebar.editSchemas")}
-                                  </span>
-                                  <button
-                                    onClick={() => {
-                                      if (pendingSchemaSelection.size === schemas.length) {
-                                        setPendingSchemaSelection(new Set());
-                                      } else {
-                                        setPendingSchemaSelection(new Set(schemas));
-                                      }
-                                    }}
-                                    className="text-xs text-blue-500 hover:underline"
-                                  >
-                                    {pendingSchemaSelection.size === schemas.length
-                                      ? t("sidebar.deselectAll")
-                                      : t("sidebar.selectAll")}
-                                  </button>
-                                </div>
-                                <div className="overflow-y-auto py-1">
-                                  {schemas.map((schemaName) => {
-                                    const isSelected = pendingSchemaSelection.has(schemaName);
-                                    return (
-                                      <div
-                                        key={schemaName}
-                                        onClick={() => {
-                                          const next = new Set(pendingSchemaSelection);
-                                          if (isSelected) {
-                                            next.delete(schemaName);
-                                          } else {
-                                            next.add(schemaName);
-                                          }
-                                          setPendingSchemaSelection(next);
-                                        }}
-                                        className={`flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors ${
-                                          isSelected
-                                            ? "text-primary hover:bg-surface-secondary"
-                                            : "text-muted hover:bg-surface-secondary"
-                                        }`}
-                                      >
-                                        <div
-                                          className={`w-4 h-4 flex items-center justify-center shrink-0 ${
-                                            isSelected ? "text-blue-500" : "text-muted"
-                                          }`}
-                                        >
-                                          {isSelected ? (
-                                            <CheckSquare size={14} />
-                                          ) : (
-                                            <Square size={14} />
-                                          )}
-                                        </div>
-                                        <span className="text-sm truncate select-none">
-                                          {schemaName}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                                <div className="px-3 pt-2 border-t border-default">
-                                  <button
-                                    onClick={() => {
-                                      if (pendingSchemaSelection.size > 0) {
-                                        setSelectedSchemas(Array.from(pendingSchemaSelection));
-                                      }
-                                      setIsSchemaFilterOpen(false);
-                                    }}
-                                    disabled={pendingSchemaSelection.size === 0}
-                                    className={`w-full flex items-center justify-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
-                                      pendingSchemaSelection.size > 0
-                                        ? "bg-blue-500 text-white hover:bg-blue-600"
-                                        : "bg-surface-secondary text-muted cursor-not-allowed"
-                                    }`}
-                                  >
-                                    <Check size={12} />
-                                    {t("sidebar.confirmSelection")}
-                                  </button>
-                                </div>
-                              </div>
-                            </>
-                          )}
+                          {renderSchemaManagerPopover()}
                         </div>
                       </div>
                       {selectedSchemas.map((schemaName) => (
@@ -1129,7 +1486,7 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
                     </>
                   )}
                 </div>
-              ) : isMultiDatabaseCapable(activeCapabilities) && selectedDatabases.length > 1 ? (
+              ) : hasDatabaseExplorerSelection ? (
                 /* Multi-database MySQL layout */
                 <div>
                   {/* Database header: label + manage button */}
@@ -1139,110 +1496,13 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
                     </span>
                     <div className="relative">
                       <button
-                        onClick={async () => {
-                          if (!isDbManagerOpen) {
-                            setPendingDbSelection(new Set(selectedDatabases));
-                            setIsLoadingAllDbs(true);
-                            try {
-                              const all = await invoke<string[]>("get_available_databases", { connectionId: activeConnectionId });
-                              setAllAvailableDatabases(all);
-                            } catch (e) {
-                              console.error("Failed to load available databases:", e);
-                            } finally {
-                              setIsLoadingAllDbs(false);
-                            }
-                          }
-                          setIsDbManagerOpen(!isDbManagerOpen);
-                        }}
-                        className={`p-1 rounded transition-colors ${
-                          selectedDatabases.length < allAvailableDatabases.length && allAvailableDatabases.length > 0
-                            ? "text-blue-400 hover:text-blue-300 bg-blue-500/10"
-                            : "text-muted hover:text-secondary hover:bg-surface-secondary"
-                        }`}
+                        onClick={toggleDatabaseManager}
+                        className="p-1 rounded transition-colors text-muted hover:text-secondary hover:bg-surface-secondary"
                         title={t("sidebar.manageDatabases")}
                       >
                         <Settings2 size={14} />
                       </button>
-                      {isDbManagerOpen && (
-                        <>
-                          <div
-                            className="fixed inset-0 z-40"
-                            onClick={() => setIsDbManagerOpen(false)}
-                          />
-                          <div className="absolute right-0 top-8 bg-elevated border border-default rounded-lg shadow-lg z-40 py-2 min-w-[200px] max-h-[320px] flex flex-col">
-                            <div className="flex items-center justify-between px-3 pb-2 border-b border-default">
-                              <span className="text-xs font-semibold text-secondary">
-                                {t("sidebar.manageDatabases")}
-                              </span>
-                              <button
-                                onClick={() => {
-                                  if (pendingDbSelection.size === allAvailableDatabases.length) {
-                                    setPendingDbSelection(new Set());
-                                  } else {
-                                    setPendingDbSelection(new Set(allAvailableDatabases));
-                                  }
-                                }}
-                                className="text-xs text-blue-500 hover:underline"
-                              >
-                                {pendingDbSelection.size === allAvailableDatabases.length
-                                  ? t("sidebar.deselectAll")
-                                  : t("sidebar.selectAll")}
-                              </button>
-                            </div>
-                            <div className="overflow-y-auto py-1 flex-1">
-                              {isLoadingAllDbs ? (
-                                <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted">
-                                  <Loader2 size={12} className="animate-spin" />
-                                  {t("sidebar.loadingSchema")}
-                                </div>
-                              ) : allAvailableDatabases.map((dbName) => {
-                                const isSelected = pendingDbSelection.has(dbName);
-                                return (
-                                  <div
-                                    key={dbName}
-                                    onClick={() => {
-                                      const next = new Set(pendingDbSelection);
-                                      if (isSelected) {
-                                        next.delete(dbName);
-                                      } else {
-                                        next.add(dbName);
-                                      }
-                                      setPendingDbSelection(next);
-                                    }}
-                                    className={`flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors ${
-                                      isSelected ? "text-primary hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
-                                    }`}
-                                  >
-                                    <div className={`w-4 h-4 flex items-center justify-center shrink-0 ${isSelected ? "text-blue-500" : "text-muted"}`}>
-                                      {isSelected ? <CheckSquare size={14} /> : <Square size={14} />}
-                                    </div>
-                                    <span className="text-sm truncate select-none">{dbName}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                            <div className="px-3 pt-2 border-t border-default">
-                              <button
-                                onClick={() => {
-                                  if (pendingDbSelection.size > 0) {
-                                    setSelectedDatabases(Array.from(pendingDbSelection));
-                                  }
-                                  setIsDbManagerOpen(false);
-                                }}
-                                disabled={pendingDbSelection.size === 0}
-                                className={`w-full flex items-center justify-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
-                                  pendingDbSelection.size > 0
-                                    ? "bg-blue-500 text-white hover:bg-blue-600"
-                                    : "bg-surface-secondary text-muted cursor-not-allowed"
-                                }`}
-                              >
-                                <Check size={12} />
-                                {t("sidebar.confirmSelection")}
-                              </button>
-                            </div>
-                          </div>
-                        </>
-                      )}
+                      {renderDatabaseManagerPopover()}
                     </div>
                   </div>
 
@@ -1375,10 +1635,37 @@ export const ExplorerSidebar = ({ sidebarWidth, startResize, onCollapse, sidebar
                       : activeDatabaseName;
                     return dbLabel ? (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-default">
-                        <Database size={14} className="text-blue-400 shrink-0" />
-                        <span className="text-sm font-medium text-secondary truncate">
-                          {dbLabel}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={canManageDatabases ? toggleDatabaseManager : undefined}
+                          className={`flex min-w-0 flex-1 items-center gap-1.5 text-left ${
+                            canManageDatabases
+                              ? "text-secondary hover:text-primary transition-colors"
+                              : "text-secondary"
+                          }`}
+                          title={canManageDatabases ? t("sidebar.manageDatabases") : dbLabel}
+                        >
+                          <Database size={14} className="text-accent shrink-0" />
+                          <span className="text-sm font-medium truncate">
+                            {dbLabel}
+                          </span>
+                          {canManageDatabases && (
+                            <ChevronDown size={13} className="text-muted shrink-0" />
+                          )}
+                        </button>
+                        {canManageDatabases && (
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={toggleDatabaseManager}
+                              className="p-1 rounded transition-colors text-muted hover:text-secondary hover:bg-surface-secondary"
+                              title={t("sidebar.manageDatabases")}
+                            >
+                              <Settings2 size={14} />
+                            </button>
+                            {renderDatabaseManagerPopover()}
+                          </div>
+                        )}
                       </div>
                     ) : null;
                   })()}

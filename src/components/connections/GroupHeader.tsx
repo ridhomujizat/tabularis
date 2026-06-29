@@ -37,7 +37,7 @@ export const GroupHeader = ({
   <div
     className={clsx(
       "flex items-center gap-2 group cursor-pointer rounded-lg",
-      isDragOver && "ring-1 ring-blue-400 bg-blue-500/5"
+      isDragOver && "ring-1 ring-focus bg-surface-hover"
     )}
     onClick={onToggleCollapse}
     onContextMenu={(e) => {
@@ -81,7 +81,7 @@ export const GroupHeader = ({
         }}
         onClick={(e) => e.stopPropagation()}
         autoFocus
-        className="px-2 py-0.5 bg-elevated border border-strong rounded text-sm text-primary focus:border-amber-500/70 focus:outline-none"
+        className="px-2 py-0.5 bg-elevated border border-strong rounded text-sm text-primary focus:border-focus focus:outline-none"
       />
     ) : (
       <span className="text-sm font-semibold text-primary">{group.name}</span>

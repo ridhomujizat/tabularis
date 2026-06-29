@@ -55,22 +55,22 @@ export const ConnectionCard = ({
       onContextMenu={onContextMenu}
       onMouseDown={onMouseDown}
       className={clsx(
-        'group relative flex flex-col rounded-2xl border transition-all duration-150 cursor-pointer select-none overflow-hidden',
+        'group relative flex flex-col rounded-lg border transition-colors duration-150 cursor-pointer select-none overflow-hidden',
         !isDriverEnabled && 'opacity-60 cursor-not-allowed',
         isConnecting && 'pointer-events-none',
         getCardClass(conn.id, activeConnectionId, isConnectionOpen),
       )}
     >
-      <div className="flex items-start gap-3.5 px-4 pt-4 pb-3">
+      <div className="flex items-start gap-3 px-4 pt-4 pb-3">
         <div
-          className="w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md"
+          className="w-10 h-10 rounded-md flex items-center justify-center text-white shrink-0"
           style={{ backgroundColor: driverColor }}
         >
           {getConnectionIcon(conn, driverManifest, 20)}
         </div>
         <div className="flex-1 min-w-0 pt-0.5">
           <div className="flex items-start justify-between gap-2 mb-1.5">
-            <span className="font-bold text-sm text-primary leading-snug truncate">{conn.name}</span>
+            <span className="font-semibold text-sm text-primary leading-snug truncate">{conn.name}</span>
             <div className="shrink-0">
               <StatusBadge
                 isActive={activeConnectionId === conn.id}
@@ -80,21 +80,21 @@ export const ConnectionCard = ({
             </div>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap mb-2">
-            <span className="text-[10px] font-semibold text-secondary bg-surface-secondary border border-strong/40 px-1.5 py-0.5 rounded-md capitalize">
+            <span className="text-[10px] font-medium text-secondary bg-surface-secondary border border-strong/40 px-1.5 py-0.5 rounded capitalize">
               {conn.params.driver}
             </span>
             {conn.params.ssh_enabled && (
-              <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded-md">
+              <span className="flex items-center gap-0.5 text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded">
                 <Shield size={8} /> SSH
               </span>
             )}
             {conn.params.k8s_enabled && (
-              <span className="flex items-center gap-0.5 text-[10px] font-bold text-blue-400 bg-blue-400/10 border border-blue-400/20 px-1.5 py-0.5 rounded-md">
+              <span className="flex items-center gap-0.5 text-[10px] font-semibold text-accent bg-accent-primary/10 border border-focus/20 px-1.5 py-0.5 rounded">
                 <Shield size={8} /> K8s
               </span>
             )}
             {!isDriverEnabled && (
-              <span className="flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.5 rounded-md">
+              <span className="flex items-center gap-1 text-[10px] text-accent-warning bg-accent-warning/10 border border-accent-warning/20 px-1.5 py-0.5 rounded">
                 <PlugZap size={8} /> {t('connections.pluginDisabled')}
               </span>
             )}
@@ -102,7 +102,7 @@ export const ConnectionCard = ({
           <p className="text-[11px] text-muted truncate">{subtitle}</p>
         </div>
       </div>
-      <div className="flex items-center justify-end gap-0.5 px-3 py-2 border-t border-default/50 mt-auto opacity-40 group-hover:opacity-100 transition-opacity duration-150">
+      <div className="flex items-center justify-end gap-0.5 px-3 py-2 border-t border-default/50 mt-auto opacity-55 group-hover:opacity-100 transition-opacity duration-150">
         <ActionButtons
           conn={conn}
           isOpen={isOpen}

@@ -15,6 +15,21 @@ export function isMultiDatabaseCapable(capabilities: DriverCapabilities | null |
 }
 
 /**
+ * Returns true when a driver binds one connection to a single database but still
+ * exposes multiple databases on the server (e.g. Postgres). These get a header
+ * database *switcher* (session-only) rather than the MySQL-style multi-select.
+ */
+export function isDatabaseSwitchable(capabilities: DriverCapabilities | null | undefined): boolean {
+  if (!capabilities) return false;
+  if (capabilities.no_connection_required) return false;
+  return (
+    capabilities.file_based === false &&
+    !capabilities.folder_based &&
+    capabilities.schemas === true
+  );
+}
+
+/**
  * Returns true when the database param is an array (multi-database selection).
  */
 export function isMultiDatabaseSelection(db: string | string[]): db is string[] {

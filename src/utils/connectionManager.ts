@@ -52,7 +52,7 @@ export function partitionConnections(connections: ConnectionStatus[]): {
 /** CSS class for the connection button in the narrow sidebar */
 export function getConnectionItemClass(isActive: boolean): string {
   return isActive
-    ? 'bg-blue-500/20 text-blue-400 ring-1 ring-blue-500/40'
+    ? 'bg-surface-secondary text-primary ring-1 ring-focus/25'
     : 'text-secondary hover:bg-surface-secondary hover:text-primary';
 }
 

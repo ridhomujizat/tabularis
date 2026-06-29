@@ -55,20 +55,20 @@ export const ConnectionListItem = ({
       onContextMenu={onContextMenu}
       onMouseDown={onMouseDown}
       className={clsx(
-        'group flex items-center gap-3 px-3.5 py-2 rounded-xl border transition-all duration-150 cursor-pointer select-none',
+        'group flex items-center gap-3 px-3.5 py-2 rounded-lg border transition-colors duration-150 cursor-pointer select-none',
         !isDriverEnabled && 'opacity-60 cursor-not-allowed',
         isConnecting && 'pointer-events-none',
         getCardClass(conn.id, activeConnectionId, isConnectionOpen),
       )}
     >
       <div
-        className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm"
+        className="w-8 h-8 rounded-md flex items-center justify-center text-white shrink-0"
         style={{ backgroundColor: driverColor }}
       >
         {getConnectionIcon(conn, driverManifest, 14)}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-sm text-primary truncate leading-snug">{conn.name}</p>
+        <p className="font-medium text-sm text-primary truncate leading-snug">{conn.name}</p>
         <p className="text-[11px] text-muted truncate leading-snug mt-0.5">{subtitle}</p>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
@@ -77,21 +77,21 @@ export const ConnectionListItem = ({
           isOpen={isOpen}
           isConnecting={isConnecting}
         />
-        <span className="text-[10px] font-semibold text-secondary bg-surface-secondary border border-strong/40 px-1.5 py-0.5 rounded-md capitalize">
+        <span className="text-[10px] font-medium text-secondary bg-surface-secondary border border-strong/40 px-1.5 py-0.5 rounded capitalize">
           {conn.params.driver}
         </span>
         {conn.params.ssh_enabled && (
-          <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded-md">
+          <span className="flex items-center gap-0.5 text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded">
             <Shield size={8} /> SSH
           </span>
         )}
         {conn.params.k8s_enabled && (
-          <span className="flex items-center gap-0.5 text-[10px] font-bold text-blue-400 bg-blue-400/10 border border-blue-400/20 px-1.5 py-0.5 rounded-md">
+          <span className="flex items-center gap-0.5 text-[10px] font-semibold text-accent bg-accent-primary/10 border border-focus/20 px-1.5 py-0.5 rounded">
             <Shield size={8} /> K8s
           </span>
         )}
         {!isDriverEnabled && (
-          <span className="flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.5 rounded-md">
+          <span className="flex items-center gap-1 text-[10px] text-accent-warning bg-accent-warning/10 border border-accent-warning/20 px-1.5 py-0.5 rounded">
             <PlugZap size={8} /> {t('connections.pluginDisabled')}
           </span>
         )}

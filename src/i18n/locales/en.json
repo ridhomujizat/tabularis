@@ -151,6 +151,8 @@
     "noTablesMatch": "No tables match",
     "filterDatabases": "Filter databases...",
     "manageDatabases": "Manage Databases",
+    "switchDatabase": "Switch Database",
+    "noDatabasesFound": "No databases found",
     "structure": "Structure",
     "favorites": "Favorites",
     "queryHistory": "History",

@@ -22,7 +22,7 @@ export const ActionButtons = ({
       {isOpen ? (
         <button
           onClick={e => { e.stopPropagation(); onDisconnect(); }}
-          className="p-1.5 rounded-lg text-muted hover:text-red-400 hover:bg-red-400/10 transition-colors"
+          className="p-1.5 rounded-md text-muted hover:text-red-400 hover:bg-red-400/10 transition-colors"
           title={t('connections.disconnect')}
         >
           <Power size={13} />
@@ -31,7 +31,7 @@ export const ActionButtons = ({
         <button
           onClick={e => { e.stopPropagation(); if (isDriverEnabled) onConnect(); }}
           disabled={!isDriverEnabled}
-          className="p-1.5 rounded-lg text-muted hover:text-green-400 hover:bg-green-400/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-md text-muted hover:text-accent-success hover:bg-accent-success/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           title={isDriverEnabled ? t('connections.connect') : t('connections.pluginDisabled')}
         >
           <Power size={13} />
@@ -40,7 +40,7 @@ export const ActionButtons = ({
       <button
         onClick={e => { e.stopPropagation(); if (isDriverEnabled) onEdit(); }}
         disabled={!isDriverEnabled}
-        className="p-1.5 rounded-lg text-muted hover:text-blue-400 hover:bg-blue-400/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="p-1.5 rounded-md text-muted hover:text-accent hover:bg-accent-primary/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         title={t('connections.edit')}
       >
         <Edit size={13} />
@@ -48,14 +48,14 @@ export const ActionButtons = ({
       <button
         onClick={e => { e.stopPropagation(); if (isDriverEnabled) onDuplicate(); }}
         disabled={!isDriverEnabled}
-        className="p-1.5 rounded-lg text-muted hover:text-purple-400 hover:bg-purple-400/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="p-1.5 rounded-md text-muted hover:text-primary hover:bg-surface-secondary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         title={t('connections.clone')}
       >
         <Copy size={13} />
       </button>
       <button
         onClick={e => { e.stopPropagation(); void onDelete(); }}
-        className="p-1.5 rounded-lg text-muted hover:text-red-400 hover:bg-red-400/10 transition-colors"
+        className="p-1.5 rounded-md text-muted hover:text-red-400 hover:bg-red-400/10 transition-colors"
         title={t('connections.delete')}
       >
         <Trash2 size={13} />

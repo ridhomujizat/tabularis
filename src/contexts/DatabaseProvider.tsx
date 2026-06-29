@@ -60,6 +60,9 @@ export const DatabaseProvider = ({ children }: { children: ReactNode }) => {
   openConnectionIdsRef.current = openConnectionIds;
   const connectionDataMapRef = useRef(connectionDataMap);
   connectionDataMapRef.current = connectionDataMap;
+  // Session-only active database per connection (Postgres header switcher).
+  // Survives reconnects within the app session; resets on restart.
+  const sessionDbRef = useRef<Record<string, string>>({});
   const prevActiveExtRef = useRef<string[] | undefined>(undefined);
 
   const getActiveConnectionData = useCallback((): ConnectionData | undefined => {
@@ -451,9 +454,24 @@ export const DatabaseProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [activeConnectionId, connectionDataMap, updateConnectionData, loadDatabaseData]);
 
-  const connect = async (connectionId: string) => {
+  const connect = async (connectionId: string, databaseOverride?: string) => {
     // Capture previous state so we can restore it on failure
     const prevActiveConnectionId = activeConnectionId;
+
+    // Session-only database switch (Postgres). When an override is passed, record
+    // it; otherwise reuse any earlier switch for this connection so reconnects
+    // stay on the chosen database. The backend applies it in resolve_connection_params.
+    if (databaseOverride !== undefined) {
+      sessionDbRef.current[connectionId] = databaseOverride;
+    }
+    const effectiveDatabase = sessionDbRef.current[connectionId];
+    if (effectiveDatabase !== undefined) {
+      try {
+        await invoke('set_session_database', { connectionId, database: effectiveDatabase });
+      } catch (e) {
+        console.error('Failed to set session database:', e);
+      }
+    }
 
     // Set loading state synchronously before any await so UI reflects loading immediately
     if (!openConnectionIds.includes(connectionId)) {
@@ -494,7 +512,7 @@ export const DatabaseProvider = ({ children }: { children: ReactNode }) => {
 
       const capabilities = driverManifest?.capabilities ?? null;
       const dbParam = conn.params.database; // string | string[]
-      const primaryDb = getEffectiveDatabase(dbParam);
+      const primaryDb = effectiveDatabase ?? getEffectiveDatabase(dbParam);
 
       updateConnectionData(connectionId, {
         driver,

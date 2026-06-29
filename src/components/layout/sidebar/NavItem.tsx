@@ -16,7 +16,7 @@ export const NavItem = ({ to, icon: Icon, label, isConnected }: NavItemProps) =>
       clsx(
         "flex items-center justify-center w-12 h-12 rounded-lg transition-colors mb-2 relative group",
         isActive
-          ? "bg-blue-600 text-white"
+          ? "bg-surface-secondary text-primary ring-1 ring-default"
           : "text-muted hover:bg-surface-secondary hover:text-primary",
       )
     }

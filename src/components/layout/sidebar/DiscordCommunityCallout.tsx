@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Sparkles } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { DISCORD_URL } from "../../../config/links";
@@ -52,14 +52,13 @@ export const DiscordCommunityCallout = ({ storage }: DiscordCommunityCalloutProp
 
   return (
     <>
-      {/* Persistent pulsing indicator anchored to the Discord button */}
+      {/* Persistent indicator anchored to the Discord button */}
       <span
         aria-hidden="true"
         data-testid="discord-callout-pulse"
         className="pointer-events-none absolute top-0 right-0 flex h-2.5 w-2.5"
       >
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo-500 ring-2 ring-elevated" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent-primary ring-2 ring-base" />
       </span>
 
       {/* Callout popover */}
@@ -67,12 +66,12 @@ export const DiscordCommunityCallout = ({ storage }: DiscordCommunityCalloutProp
         role="dialog"
         aria-labelledby="discord-callout-title"
         data-testid="discord-callout"
-        className="absolute left-[calc(100%+0.75rem)] bottom-0 w-72 rounded-xl overflow-hidden z-40 text-white shadow-2xl shadow-indigo-900/60 ring-1 ring-white/15 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 animate-fade-in"
+        className="absolute left-[calc(100%+0.75rem)] bottom-0 w-72 rounded-lg overflow-hidden z-40 text-primary shadow-xl ring-1 ring-default bg-elevated border border-default animate-fade-in"
       >
         {/* Pointer arrow toward the Discord icon */}
         <span
           aria-hidden="true"
-          className="absolute -left-1.5 bottom-5 w-3 h-3 rotate-45 bg-indigo-600 ring-1 ring-white/15"
+          className="absolute -left-1.5 bottom-5 w-3 h-3 rotate-45 bg-elevated border-l border-b border-default"
         />
 
         <div className="relative p-4">
@@ -80,24 +79,23 @@ export const DiscordCommunityCallout = ({ storage }: DiscordCommunityCalloutProp
             type="button"
             onClick={dismiss}
             aria-label={t("discordCallout.dismiss")}
-            className="absolute top-2 right-2 p-1 text-white/70 hover:text-white hover:bg-white/15 rounded-md transition-colors"
+            className="absolute top-2 right-2 p-1 text-muted hover:text-primary hover:bg-surface-secondary rounded-md transition-colors"
           >
             <X size={14} />
           </button>
 
           <div className="flex items-start gap-3 mb-3 pr-6">
-            <div className="p-2 bg-white/15 rounded-lg shrink-0">
-              <DiscordIcon size={20} className="text-white" />
+            <div className="p-2 bg-surface-secondary rounded-md shrink-0">
+              <DiscordIcon size={20} className="text-secondary" />
             </div>
             <div>
               <div
                 id="discord-callout-title"
-                className="text-sm font-semibold leading-tight flex items-center gap-1.5"
+                className="text-sm font-semibold leading-tight"
               >
-                <Sparkles size={14} className="text-yellow-300" />
                 {t("discordCallout.title")}
               </div>
-              <div className="text-xs text-indigo-50/90 mt-1 leading-snug">
+              <div className="text-xs text-secondary mt-1 leading-snug">
                 {t("discordCallout.body")}
               </div>
             </div>
@@ -106,7 +104,7 @@ export const DiscordCommunityCallout = ({ storage }: DiscordCommunityCalloutProp
           <button
             type="button"
             onClick={handleJoin}
-            className="w-full text-sm font-semibold bg-white text-indigo-700 hover:bg-indigo-50 active:bg-indigo-100 transition-colors rounded-md py-2 shadow-sm"
+            className="w-full text-sm font-medium bg-accent-primary text-white hover:brightness-110 transition-colors rounded-md py-2"
           >
             {t("discordCallout.cta")}
           </button>

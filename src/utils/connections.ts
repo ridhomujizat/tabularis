@@ -223,10 +223,10 @@ export function getCardClass(
   isConnectionOpen: (id: string) => boolean,
 ): string {
   if (activeConnectionId === connId)
-    return 'border-blue-500/40 bg-blue-500/5 ring-1 ring-blue-500/20 shadow-lg shadow-blue-500/8';
+    return 'border-focus/50 bg-accent-primary/10 ring-1 ring-focus/20 shadow-sm';
   if (isConnectionOpen(connId))
-    return 'border-green-500/35 bg-green-500/4 ring-1 ring-green-500/15 shadow-md shadow-green-500/6';
-  return 'border-strong bg-elevated hover:border-blue-400/30 hover:bg-surface-primary hover:shadow-md hover:shadow-black/10';
+    return 'border-accent-success/35 bg-accent-success/10 ring-1 ring-accent-success/15 shadow-sm';
+  return 'border-default bg-elevated hover:border-strong hover:bg-surface-primary';
 }
 
 /**

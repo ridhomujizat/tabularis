@@ -134,7 +134,7 @@ export interface DatabaseContextType {
   connectionGroups: ConnectionGroup[];
   loadConnections: () => Promise<void>;
   isLoadingConnections: boolean;
-  connect: (connectionId: string) => Promise<void>;
+  connect: (connectionId: string, databaseOverride?: string) => Promise<void>;
   disconnect: (connectionId?: string) => Promise<void>;
   switchConnection: (connectionId: string) => void;
   setActiveTable: (table: string | null, schema?: string | null) => void;
