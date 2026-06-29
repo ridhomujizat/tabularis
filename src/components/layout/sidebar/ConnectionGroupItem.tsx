@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Database, Unlink } from 'lucide-react';
+import { Columns2, Rows2, Unlink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useConnectionLayoutContext } from '../../../hooks/useConnectionLayoutContext';
 import { ContextMenu } from '../../ui/ContextMenu';
@@ -36,18 +36,10 @@ export const ConnectionGroupItem = ({ connections, mode }: Props) => {
         <button
           onClick={() => { showSplitView(); navigate('/editor'); }}
           onContextMenu={handleContextMenu}
-          className="flex items-center justify-center w-12 h-12 rounded-lg transition-all relative bg-surface-secondary text-accent ring-1 ring-default"
+          className="flex items-center justify-center w-12 h-12 rounded-lg transition-colors relative bg-surface-secondary text-secondary hover:text-primary ring-1 ring-default"
           title={connections.map(c => c.name).join(' / ')}
         >
-          <div className="relative flex items-center justify-center">
-            <Database size={16} className="absolute -left-1 -top-1 opacity-70" />
-            <Database size={16} className="absolute left-1 top-1" />
-          </div>
-
-          {/* Split mode badge */}
-          <div className="absolute -bottom-0.5 -right-0.5 text-[8px] font-bold bg-accent-primary text-white rounded px-0.5 leading-tight">
-            {mode === 'vertical' ? '⇔' : '⇕'}
-          </div>
+          {mode === 'vertical' ? <Columns2 size={20} /> : <Rows2 size={20} />}
         </button>
 
         {/* Tooltip */}

@@ -132,23 +132,23 @@ export const OpenConnectionItem = ({
       >
         {/* Drop indicator - above */}
         {dropIndicator === 'above' && (
-          <div className="absolute -top-0.5 left-2 right-2 h-0.5 bg-blue-400 rounded-full z-30" />
+          <div className="absolute -top-0.5 left-2 right-2 h-0.5 bg-accent-primary rounded-full z-30" />
         )}
 
         <button
           onClick={handleClick}
           onContextMenu={handleContextMenu}
-          className={`flex items-center justify-center w-12 h-12 rounded-lg transition-all relative ${
+          className={`flex items-center justify-center w-12 h-12 rounded-lg transition-colors relative ${
             isSelected
-              ? 'ring-2 ring-blue-400 bg-blue-500/20 text-blue-400'
+              ? 'ring-2 ring-focus bg-surface-secondary text-accent'
               : getConnectionItemClass(isActive)
           }`}
         >
           {isConnecting ? (
-            <Loader2 size={20} className="animate-spin text-blue-400" />
+            <Loader2 size={20} className="animate-spin text-accent" />
           ) : (
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-md"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
               style={{ backgroundColor: driverColor }}
             >
               {getConnectionIcon(savedConnection, driverManifest, 16)}
@@ -165,20 +165,20 @@ export const OpenConnectionItem = ({
           {/* SSH badge */}
           {sshEnabled && !showShortcutHint && !connection.k8sEnabled && (
             <div className="absolute top-1 right-1">
-              <Shield size={9} className="text-emerald-400 fill-emerald-400/20" />
+              <Shield size={9} className="text-muted" />
             </div>
           )}
 
           {/* K8s badge */}
           {connection.k8sEnabled && !showShortcutHint && (
             <div className="absolute top-1 right-1">
-              <Shield size={9} className="text-blue-400 fill-blue-400/20" />
+              <Shield size={9} className="text-muted" />
             </div>
           )}
 
           {/* Shortcut hint badge */}
           {showShortcutHint && shortcutIndex !== undefined && (
-            <div className="absolute -top-1 -left-1 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold z-20 shadow-sm">
+            <div className="absolute -top-1 -left-1 w-4 h-4 bg-accent-primary rounded-full flex items-center justify-center text-white text-[9px] font-bold z-20">
               {shortcutIndex}
             </div>
           )}
@@ -192,7 +192,7 @@ export const OpenConnectionItem = ({
 
           {/* Selection indicator */}
           {isSelected && (
-            <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center">
+            <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-accent-primary rounded-full flex items-center justify-center">
               <Check size={8} className="text-white" />
             </div>
           )}
@@ -215,7 +215,7 @@ export const OpenConnectionItem = ({
           <div className="font-medium">{name}</div>
           <div className="text-muted text-[10px]">{database}</div>
           {isSelected && (
-            <div className="text-blue-400 text-[10px] mt-0.5">Selected (Ctrl+click to deselect)</div>
+            <div className="text-accent text-[10px] mt-0.5">Selected (Ctrl+click to deselect)</div>
           )}
           {hasError && <div className="text-red-400 text-[10px] mt-0.5 max-w-[180px] truncate">{error}</div>}
         </div>
@@ -229,7 +229,7 @@ export const OpenConnectionItem = ({
 
         {/* Drop indicator - below */}
         {dropIndicator === 'below' && (
-          <div className="absolute -bottom-0.5 left-2 right-2 h-0.5 bg-blue-400 rounded-full z-30" />
+          <div className="absolute -bottom-0.5 left-2 right-2 h-0.5 bg-accent-primary rounded-full z-30" />
         )}
       </div>
 

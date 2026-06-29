@@ -81,12 +81,12 @@ export const ConnectionListItem = ({
           {conn.params.driver}
         </span>
         {conn.params.ssh_enabled && (
-          <span className="flex items-center gap-0.5 text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded">
+          <span className="flex items-center gap-0.5 text-[10px] font-medium text-muted bg-surface-secondary border border-default px-1.5 py-0.5 rounded">
             <Shield size={8} /> SSH
           </span>
         )}
         {conn.params.k8s_enabled && (
-          <span className="flex items-center gap-0.5 text-[10px] font-semibold text-accent bg-accent-primary/10 border border-focus/20 px-1.5 py-0.5 rounded">
+          <span className="flex items-center gap-0.5 text-[10px] font-medium text-muted bg-surface-secondary border border-default px-1.5 py-0.5 rounded">
             <Shield size={8} /> K8s
           </span>
         )}
